@@ -488,6 +488,44 @@ function sendContact(){
 $("contactModal").addEventListener("click", e => { if (e.target === e.currentTarget) closeContact(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeContact(); });
 
+/* ---------- shared backend sync (Vercel KV) ---------- */
+let API_OK = null;
+async function apiSync(){
+  try {
+    const r = await fetch('/api/requests');
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    if (API_OK === null){ API_OK = true; toast("Connected to shared backend."); }
+    // Merge server requests into local lists (server is source of truth)
+    ["shoe","cabin"].forEach(t => {
+      const server = d.requests.filter(x => x.type === t);
+      if (server.length) store.set(t + "Requests", server);
+      renderRequests(t);
+    });
+  } catch { API_OK = false; /* stay on localStorage */ }
+}
+const _addRequest = addRequest;
+addRequest = function(type, data){
+  if (API_OK !== false){
+    fetch('/api/requests', { method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ type, ...data }) }).then(r => r.json()).then(d => {
+        if (d.ok){ apiSync(); toast("Submitted! The cleaner has been notified."); }
+        else toast(d.error || "Submit failed.");
+      }).catch(() => { API_OK = false; _addRequest(type, data); toast("Offline mode — saved locally."); });
+  } else _addRequest(type, data);
+};
+const _acceptRequest = acceptRequest;
+acceptRequest = function(type, id){
+  if (API_OK !== false){
+    fetch('/api/requests', { method:'PATCH', headers:{'Content-Type':'application/json','X-Cleaner-Key': CLEANER_PASS},
+      body: JSON.stringify({ id, action:'accept' }) }).then(r => r.json()).then(d => {
+        if (d.ok){ apiSync(); addNotification(`${TYPES[type].label} request accepted.`); toast("Request accepted."); }
+        else toast(d.error || "Accept failed.");
+      }).catch(() => { API_OK = false; _acceptRequest(type, id); });
+  } else _acceptRequest(type, id);
+};
+window.addEventListener('load', apiSync);
+
 /* ---------- restore drafts + initial render ---------- */
 (function init(){
   const sf = store.get("shoeForm", null);

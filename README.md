@@ -1,25 +1,17 @@
-# Pure Clean – Shoe & Cabin Cleaning Service
+# Pure Clean – Backend Variant (Shared Data)
 
-Single-page cleaning service app: customers book shoe or cabin cleaning, cleaners log in to accept requests.
+Same UI as the main branch, but requests are stored in **Vercel KV** so customers and
+cleaners see the same data across devices/browsers.
 
-## Run locally
-Open `index.html` directly in a browser, or:
-```sh
-npx serve .
-```
+## Setup (5 minutes)
+1. Push/merge this branch, then in Vercel: **Project → Storage → Create Database → KV (Upstash)** → Connect to this project. Env vars `KV_REST_API_URL` + `KV_REST_API_TOKEN` are added automatically.
+2. (Optional) Set `CLEANER_KEY` env var to change the cleaner accept password (default `clean2026`).
+3. Deploy. The client `index.html` here auto-detects the API: it calls `/api/requests` and falls back to localStorage if the API errors.
 
-## Deploy
-Static site — works on Vercel, Netlify, GitHub Pages, or any static host. No build step.
+## API
+- `GET /api/requests?type=shoe|cabin|all` — list requests
+- `POST /api/requests` — body `{type, pairs?, services?, date, notes}` → creates Pending request
+- `PATCH /api/requests` — header `X-Cleaner-Key: <key>`, body `{id, action:"accept"}` → accepts
 
-## Features
-- Shoe & cabin cleaning booking forms with validation (future dates, 1–50 pairs)
-- Draft saving ("Save & Continue Later") via localStorage
-- Cleaner dashboard: availability, notifications, accepted history
-- Request tracking with status (Pending / Accepted)
-- Customer reviews
-- Contact modal + toast notifications
-- XSS-safe rendering (all user input escaped with textContent/esc())
-
-## Notes
-- Data is stored per-browser in localStorage (no backend). For shared customer↔cleaner data, add a backend (e.g. Vercel KV / Supabase).
-- Cleaner login is a demo gate (password `clean2026` in index.html) — replace with real auth before production.
+## Production notes
+- Replace the shared `CLEANER_KEY` header with real auth (e.g. Vercel Auth / NextAuth) before launch.
