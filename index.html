@@ -2,678 +2,501 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Cleaner Service Website – Full System</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pure Clean – Shoe & Cabin Cleaning Service</title>
 <style>
-    body {
-        margin: 0;
-        font-family: Arial, sans-serif;
-        background: linear-gradient(135deg, #e0f7fa, #fff3e0);
-        overflow-x: hidden;
-        transition: background 0.3s, color 0.3s;
-    }
-    body.cleaner-mode {
-        background: linear-gradient(135deg, #263238, #37474f);
-        color: #FF0080;
-    }
+:root{
+  --teal-900:#004d40; --teal-700:#00695c; --teal-50:#e0f2f1;
+  --amber:#ffb300; --green:#43a047; --coral:#ff7043;
+  --ink:#1c2b2a; --muted:#5f6f6d; --card:#ffffff; --bg1:#e0f7fa; --bg2:#fff3e0;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:var(--ink);
+  background:linear-gradient(135deg,var(--bg1),var(--bg2));min-height:100vh;overflow-x:hidden}
+button{font-family:inherit}
+h1,h2,h3{margin:.4em 0}
 
-    /* Left hover panel */
-    .side-panel {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 50px;
-        height: 100vh;
-        background: #004d40;
-        color: white;
-        transition: width 0.3s;
-        z-index: 1000;
-        overflow: hidden;
-    }
-    .side-panel:hover {
-        width: 240px;
-    }
-    .side-panel h3 {
-        margin: 20px;
-        font-size: 18px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    .side-panel h3 span {
-        font-size: 22px;
-    }
-    .side-panel a {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        margin: 10px 20px;
-        color: white;
-        text-decoration: none;
-        font-size: 16px;
-        cursor: pointer;
-    }
+/* Side nav */
+.side-panel{position:fixed;inset:0 auto 0 0;width:56px;background:var(--teal-900);color:#fff;
+  transition:width .25s;z-index:1000;overflow:hidden}
+.side-panel:hover,.side-panel:focus-within{width:240px}
+.side-panel h3{margin:20px;font-size:18px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.side-panel a{display:flex;align-items:center;gap:10px;margin:10px 20px;color:#fff;text-decoration:none;
+  font-size:16px;cursor:pointer;white-space:nowrap;border-radius:6px;padding:4px 6px}
+.side-panel a:hover,.side-panel a.active{background:rgba(255,255,255,.15)}
+.icon{font-size:22px;flex:none}
 
-    /* Tab panel */
-    .tab-panel {
-        position: fixed;
-        top: 0;
-        right: 0;
-        background: #00695c;
-        color: white;
-        padding: 10px 20px;
-        display: flex;
-        gap: 10px;
-        z-index: 1000;
-        border-bottom-left-radius: 10px;
-    }
-    .tab-panel button {
-        background: #004d40;
-        color: white;
-        border: none;
-        padding: 6px 10px;
-        border-radius: 6px;
-        cursor: pointer;
-        font-size: 14px;
-    }
+/* Top tabs */
+.tab-panel{position:fixed;top:0;right:0;background:var(--teal-700);color:#fff;padding:10px 16px;
+  display:flex;gap:8px;z-index:1000;border-bottom-left-radius:10px;flex-wrap:wrap}
+.tab-panel button{background:var(--teal-900);color:#fff;border:none;padding:7px 12px;border-radius:6px;cursor:pointer;font-size:14px}
+.tab-panel button:hover{filter:brightness(1.2)}
 
-    /* Sections */
-    .section {
-        display: none;
-        padding: 80px 20px;
-        max-width: 800px;
-        margin: auto;
-        animation: fadeIn 0.4s ease;
-    }
-    .active {
-        display: block;
-    }
-    @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
+/* Sections */
+main{padding:70px 20px 90px 70px}
+.section{display:none;max-width:760px;margin:auto;animation:fadeIn .35s ease}
+.section.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border-radius:12px;padding:20px 22px;box-shadow:0 2px 10px rgba(0,0,0,.08);margin-bottom:18px}
 
-    /* Welcome animation */
-    .welcome-text {
-        font-size: 32px;
-        font-weight: bold;
-        text-align: center;
-        margin-top: 200px;
-        color: #004d40;
-        animation: pulse 2s infinite alternate;
-    }
-    .welcome-icons {
-        text-align: center;
-        font-size: 40px;
-        margin-top: 20px;
-    }
-    @keyframes pulse {
-        from { opacity: 0.4; transform: scale(0.95); }
-        to { opacity: 1; transform: scale(1.05); }
-    }
+/* Hero */
+.hero{text-align:center;padding:14vh 20px 40px}
+.hero h1{font-size:clamp(26px,5vw,40px);color:var(--teal-900);animation:pulse 2s infinite alternate}
+.hero p{color:var(--muted);font-size:18px}
+.hero-icons{font-size:42px;margin-top:16px}
+@keyframes pulse{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
 
-    /* Forms */
-    label { display: block; margin-top: 10px; }
-    input, textarea, select {
-        width: 100%;
-        padding: 8px;
-        margin-top: 4px;
-        border-radius: 6px;
-        border: 1px solid #ccc;
-    }
-    .buttons {
-        margin-top: 15px;
-        display: flex;
-        gap: 10px;
-    }
-    .buttons button {
-        flex: 1;
-        padding: 10px;
-        border: none;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-    .save-btn { background: #ffb300; }
-    .submit-btn { background: #43a047; color: white; }
+/* Forms */
+label{display:block;margin-top:12px;font-weight:600;font-size:14px}
+input,textarea,select{width:100%;padding:9px;margin-top:4px;border-radius:6px;border:1px solid #cfd8dc;font-size:15px}
+input:focus,textarea:focus{outline:2px solid var(--teal-700);border-color:transparent}
+fieldset{border:1px solid #cfd8dc;border-radius:8px;margin:14px 0 0;padding:10px 14px}
+fieldset label{display:flex;align-items:center;gap:8px;font-weight:500;margin-top:8px}
+fieldset input[type=checkbox]{width:auto;margin:0}
+.buttons{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+.buttons button{flex:1;min-width:130px;padding:11px;border:none;border-radius:6px;cursor:pointer;font-size:15px}
+.save-btn{background:var(--amber)}
+.submit-btn{background:var(--green);color:#fff}
+.err{color:#b71c1c;font-size:13px;margin-top:6px;min-height:1em}
+.ok{color:var(--green);font-size:14px;font-weight:600;margin-top:8px}
 
-    /* Contact bubble */
-    .contact-bubble {
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        width: 60px;
-        height: 60px;
-        background: #ff7043;
-        border-radius: 50%;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        color: white;
-        font-size: 24px;
-        cursor: pointer;
-        box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        z-index: 1000;
-    }
+/* Contact bubble + modal */
+.contact-bubble{position:fixed;bottom:20px;right:20px;width:58px;height:58px;background:var(--coral);
+  border-radius:50%;display:flex;justify-content:center;align-items:center;color:#fff;font-size:26px;
+  cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.3);z-index:1000;border:none}
+.contact-bubble:hover{transform:scale(1.06)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;justify-content:center;align-items:center;z-index:1100;padding:16px}
+.modal.open{display:flex}
+.modal-content{background:#fff;padding:22px;border-radius:12px;width:100%;max-width:420px}
+.modal-content input{margin-top:6px}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions button{flex:1;padding:10px;border:none;border-radius:6px;cursor:pointer}
+.send-btn{background:var(--green);color:#fff}
+.close-btn{background:#eceff1}
 
-    /* Modal */
-    .modal {
-        position: fixed;
-        inset: 0;
-        background: rgba(0,0,0,0.5);
-        display: none;
-        justify-content: center;
-        align-items: center;
-        z-index: 1100;
-    }
-    .modal-content {
-        background: white;
-        padding: 20px;
-        border-radius: 10px;
-        width: 90%;
-        max-width: 400px;
-    }
+/* Admin & lists */
+.admin-box{margin-top:22px;padding:16px;border-radius:10px;background:var(--teal-50);display:none}
+.admin-box.open{display:block}
+.request-item{border-bottom:1px solid #cfd8dc;padding:10px 0;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.request-item:last-child{border-bottom:none}
+.request-item .meta{flex:1;min-width:220px}
+.request-item button{background:var(--green);color:#fff;border:none;padding:6px 12px;border-radius:6px;cursor:pointer;align-self:center}
+.request-item button:disabled{background:#9e9e9e;cursor:default}
+.request-item .status{font-weight:700}
+.status.Accepted{color:var(--green)}
+.status.Pending{color:#e65100}
+.list-box{margin-top:10px;padding:10px;border-radius:8px;background:#fafafa;max-height:320px;overflow-y:auto}
+.badge{display:inline-block;background:var(--teal-700);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;margin-left:6px}
+.empty{color:var(--muted);font-style:italic}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--teal-900);
+  color:#fff;padding:10px 20px;border-radius:999px;font-size:14px;opacity:0;transition:.3s;z-index:1200;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-    /* Cleaner admin */
-    .admin-box {
-        margin-top: 30px;
-        padding: 15px;
-        border-radius: 10px;
-        background: #e0f2f1;
-        display: none;
-    }
-    .request-item {
-        border-bottom: 1px solid #ccc;
-        padding: 10px 0;
-    }
-    .request-item button {
-        background: #43a047;
-        color: white;
-        border: none;
-        padding: 6px 10px;
-        border-radius: 6px;
-        cursor: pointer;
-    }
-
-    /* Dashboard lists */
-    .list-box {
-        margin-top: 10px;
-        padding: 10px;
-        border-radius: 8px;
-        background: #fafafa;
-        max-height: 300px;
-        overflow-y: auto;
-    }
-
-    /* Icons */
-    .icon {
-        font-size: 22px;
-    }
+@media(max-width:640px){
+  main{padding:70px 14px 90px 66px}
+  .side-panel:not(:hover){width:0}
+  .side-panel:not(:hover) h3{padding:0;opacity:0}
+  .side-panel h3{transition:opacity .2s}
+}
 </style>
 </head>
-
 <body>
 
-<!-- LEFT PANEL -->
-<div class="side-panel">
-    <h3><span>🧹</span> Menu</h3>
-    <a onclick="showSection('home')"><span class="icon">🏠</span> Home</a>
-    <a onclick="showSection('shoe')"><span class="icon">👟</span> Shoe Cleaning</a>
-    <a onclick="showSection('cabin')"><span class="icon">🏕️</span> Cabin Cleaning</a>
-    <a onclick="showSection('dashboard')"><span class="icon">📊</span> Cleaner Dashboard</a>
-    <a onclick="showSection('tracking')"><span class="icon">📁</span> Request Tracking</a>
-    <a onclick="showSection('reviews')"><span class="icon">⭐</span> Reviews</a>
-    <a onclick="cleanerLogin()"><span class="icon">🔑</span> Cleaner Login</a>
-    <a onclick="cleanerLogout()"><span class="icon">🚪</span> Cleaner Logout</a>
-</div>
+<nav class="side-panel" aria-label="Main menu">
+  <h3><span>🧹</span> Pure Clean</h3>
+  <a onclick="showSection('home')"><span class="icon">🏠</span> Home</a>
+  <a onclick="showSection('shoe')"><span class="icon">👟</span> Shoe Cleaning</a>
+  <a onclick="showSection('cabin')"><span class="icon">🏕️</span> Cabin Cleaning</a>
+  <a onclick="showSection('dashboard')"><span class="icon">📊</span> Cleaner Dashboard</a>
+  <a onclick="showSection('tracking')"><span class="icon">📁</span> Request Tracking</a>
+  <a onclick="showSection('reviews')"><span class="icon">⭐</span> Reviews</a>
+  <a onclick="cleanerLogin()"><span class="icon">🔑</span> Cleaner Login</a>
+  <a onclick="cleanerLogout()"><span class="icon">🚪</span> Cleaner Logout</a>
+</nav>
 
-<!-- TAB PANEL -->
 <div class="tab-panel">
-    <button onclick="showSection('home')">Home</button>
-    <button onclick="history.back()">Back</button>
-    <button onclick="history.forward()">Forward</button>
+  <button onclick="showSection('home')">Home</button>
+  <button onclick="history.back()">Back</button>
+  <button onclick="history.forward()">Forward</button>
 </div>
 
-<!-- HOME SECTION -->
-<div id="home" class="section active">
-    <div class="welcome-text">Have a wonderful experience</div>
-    <div class="welcome-icons">👟 🧽 🏕️ ✨</div>
-</div>
+<main>
+<!-- HOME -->
+<section id="home" class="section active hero">
+  <h1>Have a wonderful experience</h1>
+  <p>Professional shoe &amp; cabin cleaning, booked in under a minute.</p>
+  <div class="hero-icons">👟 🧽 🏕️ ✨</div>
+  <div class="buttons" style="justify-content:center;max-width:420px;margin:24px auto 0">
+    <button class="submit-btn" onclick="showSection('shoe')">Book Shoe Cleaning</button>
+    <button class="submit-btn" style="background:var(--teal-700)" onclick="showSection('cabin')">Book Cabin Cleaning</button>
+  </div>
+</section>
 
-<!-- SHOE CLEANING SECTION -->
-<div id="shoe" class="section">
+<!-- SHOE -->
+<section id="shoe" class="section">
+  <div class="card">
     <h1>👟 Shoe Cleaning</h1>
     <p>Tell us how many pairs and when you want them cleaned.</p>
+    <form id="shoeForm" onsubmit="return submitShoe(event)">
+      <label for="shoePairs">Number of pairs</label>
+      <input type="number" id="shoePairs" min="1" max="50" required>
+      <label for="shoeDate">When do you want them washed?</label>
+      <input type="datetime-local" id="shoeDate" required>
+      <label for="shoeNotes">Extra descriptions</label>
+      <textarea id="shoeNotes" placeholder="Colors, materials, special care..."></textarea>
+      <p class="err" id="shoeErr" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="save-btn" onclick="saveShoe()">Save &amp; Continue Later</button>
+        <button type="submit" class="submit-btn">Submit</button>
+      </div>
+    </form>
+  </div>
+  <div class="admin-box" id="shoeAdmin">
+    <h2>Cleaner Panel – Shoe Cleaning</h2>
+    <label for="shoeAvail">Set availability (e.g. Mon–Fri, 2–6 PM)</label>
+    <input type="text" id="shoeAvail">
+    <button class="save-btn" onclick="saveAvail('shoe')">Save Availability</button>
+    <p><strong>Availability:</strong> <span id="shoeAvailDisplay"></span></p>
+    <h3>Pending &amp; accepted requests <span class="badge">sorted by date</span></h3>
+    <div id="shoeRequests" class="list-box"></div>
+  </div>
+</section>
 
-    <label>Number of pairs:</label>
-    <input type="number" id="shoePairs" min="1">
-
-    <label>When do you want them washed?</label>
-    <input type="datetime-local" id="shoeDate">
-
-    <label>Extra descriptions:</label>
-    <textarea id="shoeNotes" placeholder="Colors, materials, special care..."></textarea>
-
-    <div class="buttons">
-        <button class="save-btn" onclick="saveShoe()">Save & Continue Later</button>
-        <button class="submit-btn" onclick="submitShoe()">Submit</button>
-    </div>
-
-    <div class="admin-box" id="shoeAdmin">
-        <h2>Cleaner Panel – Shoe Cleaning</h2>
-
-        <label>Set availability (e.g. Mon–Fri, 2–6 PM):</label>
-        <input type="text" id="shoeAvail">
-        <button onclick="saveShoeAvail()">Save Availability</button>
-
-        <p><strong>Availability:</strong> <span id="shoeAvailDisplay"></span></p>
-
-        <h3>Pending & accepted requests (auto‑sorted by date):</h3>
-        <div id="shoeRequests" class="list-box"></div>
-    </div>
-</div>
-
-<!-- CABIN CLEANING SECTION -->
-<div id="cabin" class="section">
+<!-- CABIN -->
+<section id="cabin" class="section">
+  <div class="card">
     <h1>🏕️ Cabin Cleaning</h1>
     <p>Choose what you want cleaned and when.</p>
+    <form id="cabinForm" onsubmit="return submitCabin(event)">
+      <fieldset>
+        <legend><strong>Select services</strong></legend>
+        <label><input type="checkbox" id="bathroom" value="Bathroom cleaning"> Bathroom cleaning</label>
+        <label><input type="checkbox" id="floor" value="Floor mopping"> Floor mopping</label>
+        <label><input type="checkbox" id="surface" value="Surface wiping"> Surface wiping</label>
+        <label><input type="checkbox" id="drain" value="Drain cleaning"> Drain cleaning</label>
+        <label><input type="checkbox" id="glass" value="Glass & windows"> Glass &amp; windows</label>
+        <label><input type="checkbox" id="furniture" value="Furniture dusting"> Furniture dusting</label>
+      </fieldset>
+      <label for="cabinDate">When?</label>
+      <input type="datetime-local" id="cabinDate" required>
+      <label for="cabinNotes">Extra descriptions</label>
+      <textarea id="cabinNotes" placeholder="Rooms, size, special requests..."></textarea>
+      <p class="err" id="cabinErr" role="alert"></p>
+      <div class="buttons">
+        <button type="button" class="save-btn" onclick="saveCabin()">Save &amp; Continue Later</button>
+        <button type="submit" class="submit-btn">Submit</button>
+      </div>
+    </form>
+  </div>
+  <div class="admin-box" id="cabinAdmin">
+    <h2>Cleaner Panel – Cabin Cleaning</h2>
+    <label for="cabinAvail">Set availability</label>
+    <input type="text" id="cabinAvail">
+    <button class="save-btn" onclick="saveAvail('cabin')">Save Availability</button>
+    <p><strong>Availability:</strong> <span id="cabinAvailDisplay"></span></p>
+    <h3>Pending &amp; accepted requests <span class="badge">sorted by date</span></h3>
+    <div id="cabinRequests" class="list-box"></div>
+  </div>
+</section>
 
-    <label>Select services:</label>
-    <label><input type="checkbox" id="bathroom"> Bathroom cleaning</label>
-    <label><input type="checkbox" id="floor"> Floor scrubbing</label>
-    <label><input type="checkbox" id="surface"> Surface cleaning</label>
-    <label><input type="checkbox" id="drain"> Drain cleaning</label>
-    <label><input type="checkbox" id="glass"> Glass cleaning</label>
-    <label><input type="checkbox" id="furniture"> Furniture dusting</label>
+<!-- DASHBOARD -->
+<section id="dashboard" class="section">
+  <h1>📊 Cleaner Dashboard</h1>
+  <div class="card">
+    <h2>Availability</h2>
+    <p>👟 Shoes: <strong id="dashShoeAvail">Not set</strong></p>
+    <p>🏕️ Cabins: <strong id="dashCabinAvail">Not set</strong></p>
+  </div>
+  <div class="card">
+    <h2>🔔 Notifications</h2>
+    <div id="notifications" class="list-box"></div>
+  </div>
+  <div class="card">
+    <h2>🕓 Accepted History</h2>
+    <div id="historyBox" class="list-box"></div>
+  </div>
+</section>
 
-    <label>Cleaning date:</label>
-    <input type="datetime-local" id="cabinDate">
+<!-- TRACKING -->
+<section id="tracking" class="section">
+  <h1>📁 Request Tracking</h1>
+  <div class="card"><h2>👟 Shoe requests</h2><div id="trackShoe" class="list-box"></div></div>
+  <div class="card"><h2>🏕️ Cabin requests</h2><div id="trackCabin" class="list-box"></div></div>
+</section>
 
-    <label>Extra notes:</label>
-    <textarea id="cabinNotes" placeholder="Size of cabin, special requests..."></textarea>
-
-    <div class="buttons">
-        <button class="save-btn" onclick="saveCabin()">Save & Continue Later</button>
-        <button class="submit-btn" onclick="submitCabin()">Submit</button>
-    </div>
-
-    <div class="admin-box" id="cabinAdmin">
-        <h2>Cleaner Panel – Cabin Cleaning</h2>
-
-        <label>Set availability (e.g. weekends, 9–5):</label>
-        <input type="text" id="cabinAvail">
-        <button onclick="saveCabinAvail()">Save Availability</button>
-
-        <p><strong>Availability:</strong> <span id="cabinAvailDisplay"></span></p>
-
-        <h3>Pending & accepted requests (auto‑sorted by date):</h3>
-        <div id="cabinRequests" class="list-box"></div>
-    </div>
-</div>
-
-<!-- CLEANER DASHBOARD SECTION -->
-<div id="dashboard" class="section">
-    <h1>📊 Cleaner Dashboard</h1>
-    <p>Overview of all activity.</p>
-
-    <div class="admin-box" id="dashboardAdmin">
-        <h2>Availability Calendar (simple view)</h2>
-        <p><strong>Shoe availability:</strong> <span id="dashShoeAvail"></span></p>
-        <p><strong>Cabin availability:</strong> <span id="dashCabinAvail"></span></p>
-
-        <h2>Notifications</h2>
-        <div id="notifications" class="list-box"></div>
-
-        <h2>Request History (accepted)</h2>
-        <div id="historyBox" class="list-box"></div>
-
-        <h2>Change Cleaner Password</h2>
-        <label>New password:</label>
-        <input type="password" id="newPassword">
-        <button onclick="changePassword()">Change Password</button>
-    </div>
-
-    <p id="dashboardLocked">Cleaner login required to view dashboard.</p>
-</div>
-
-<!-- REQUEST TRACKING SECTION -->
-<div id="tracking" class="section">
-    <h1>📁 Request Tracking</h1>
-    <p>See all shoe and cabin requests (for cleaner).</p>
-
-    <div class="admin-box" id="trackingAdmin">
-        <h2>Shoe Requests</h2>
-        <div id="trackShoe" class="list-box"></div>
-
-        <h2>Cabin Requests</h2>
-        <div id="trackCabin" class="list-box"></div>
-    </div>
-
-    <p id="trackingLocked">Cleaner login required to view tracking.</p>
-</div>
-
-<!-- REVIEWS SECTION -->
-<div id="reviews" class="section">
+<!-- REVIEWS -->
+<section id="reviews" class="section">
+  <div class="card">
     <h1>⭐ Reviews</h1>
-    <p>What customers have said about the service.</p>
+    <form id="reviewForm" onsubmit="return submitReview(event)">
+      <label for="reviewText">Leave a review</label>
+      <textarea id="reviewText" maxlength="500" placeholder="How was your experience?" required></textarea>
+      <p class="err" id="reviewErr" role="alert"></p>
+      <div class="buttons"><button type="submit" class="submit-btn">Post Review</button></div>
+    </form>
+  </div>
+  <div class="card"><div id="reviewsList" class="list-box"></div></div>
+</section>
+</main>
 
-    <div id="reviewsList" class="list-box"></div>
-</div>
+<button class="contact-bubble" onclick="openContact()" aria-label="Contact us">💬</button>
 
-<!-- CONTACT BUBBLE -->
-<div class="contact-bubble" onclick="openModal()">☎</div>
-
-<!-- CONTACT MODAL -->
-<div class="modal" id="contactModal">
-    <div class="modal-content">
-        <h2>Contact & Feedback</h2>
-        <p><strong>Phone:</strong> +261-XX-XXX-XXXX</p>
-        <p><strong>Email:</strong> cleaner@example.com</p>
-
-        <label>Leave a comment:</label>
-        <textarea id="commentBox"></textarea>
-
-        <button onclick="saveComment()">Save Comment</button>
-        <button onclick="closeModal()">Close</button>
+<div class="modal" id="contactModal" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+  <div class="modal-content">
+    <h3 id="contactTitle">💬 Contact Us</h3>
+    <label for="cName">Name</label><input id="cName">
+    <label for="cPhone">Phone / Email</label><input id="cPhone">
+    <label for="cMsg">Message</label><textarea id="cMsg" rows="3"></textarea>
+    <p class="err" id="contactErr" role="alert"></p>
+    <div class="modal-actions">
+      <button class="send-btn" onclick="sendContact()">Send</button>
+      <button class="close-btn" onclick="closeContact()">Cancel</button>
     </div>
+  </div>
 </div>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-/* SECTION SWITCHING */
-function showSection(id) {
-    document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
-    document.getElementById(id).classList.add('active');
-}
-
-/* CLEANER LOGIN */
-let cleanerLoggedIn = false;
-let cleanerPassword = localStorage.getItem('cleanerPassword') || '1234';
-
-function cleanerLogin() {
-    const pass = prompt("Enter cleaner password:");
-    if (pass === cleanerPassword) {
-        cleanerLoggedIn = true;
-        document.querySelectorAll('.admin-box').forEach(box => {
-            box.style.display = 'block';
-        });
-        document.getElementById('dashboardLocked').style.display = 'none';
-        document.getElementById('trackingLocked').style.display = 'none';
-        document.body.classList.add('cleaner-mode');
-        alert("Cleaner mode activated.");
-        loadDashboard();
-        loadTracking();
-    } else {
-        alert("Incorrect password.");
-    }
-}
-
-function cleanerLogout() {
-    cleanerLoggedIn = false;
-    document.querySelectorAll('.admin-box').forEach(box => {
-        box.style.display = 'none';
-    });
-    document.getElementById('dashboardLocked').style.display = 'block';
-    document.getElementById('trackingLocked').style.display = 'block';
-    document.body.classList.remove('cleaner-mode');
-    alert("Cleaner logged out.");
-}
-
-function changePassword() {
-    if (!cleanerLoggedIn) return alert("Cleaner login required.");
-    const newPass = document.getElementById('newPassword').value;
-    if (!newPass) return alert("Enter a new password.");
-    cleanerPassword = newPass;
-    localStorage.setItem('cleanerPassword', newPass);
-    alert("Password changed.");
-    document.getElementById('newPassword').value = '';
-}
-
-/* CONTACT MODAL & COMMENTS */
-function openModal() {
-    document.getElementById('contactModal').style.display = 'flex';
-}
-function closeModal() {
-    document.getElementById('contactModal').style.display = 'none';
-}
-function saveComment() {
-    const text = document.getElementById('commentBox').value;
-    if (text.trim()) {
-        const comments = JSON.parse(localStorage.getItem('comments') || '[]');
-        comments.push(text);
-        localStorage.setItem('comments', JSON.stringify(comments));
-        alert('Comment saved!');
-        document.getElementById('commentBox').value = '';
-        loadReviews();
-    }
-}
-
-/* SHOE CLEANING */
-function saveShoe() {
-    const data = {
-        pairs: shoePairs.value,
-        date: shoeDate.value,
-        notes: shoeNotes.value
-    };
-    localStorage.setItem('shoeForm', JSON.stringify(data));
-    alert('Saved!');
-}
-function submitShoe() {
-    const reqs = JSON.parse(localStorage.getItem('shoeRequests') || '[]');
-    const newReq = {
-        pairs: shoePairs.value,
-        date: shoeDate.value,
-        notes: shoeNotes.value,
-        status: 'Pending',
-        type: 'shoe'
-    };
-    reqs.push(newReq);
-    localStorage.setItem('shoeRequests', JSON.stringify(reqs));
-    alert('Submitted!');
-    addNotification("New shoe cleaning request submitted.");
-    loadShoeRequests();
-    loadTracking();
-}
-function saveShoeAvail() {
-    localStorage.setItem('shoeAvail', shoeAvail.value);
-    shoeAvailDisplay.textContent = shoeAvail.value;
-    loadDashboard();
-}
-function loadShoeRequests() {
-    const box = document.getElementById('shoeRequests');
-    box.innerHTML = '';
-    let reqs = JSON.parse(localStorage.getItem('shoeRequests') || '[]');
-    reqs.sort((a,b) => (a.date || '').localeCompare(b.date || ''));
-    reqs.forEach((r, i) => {
-        const div = document.createElement('div');
-        div.className = 'request-item';
-        div.innerHTML = `
-            <p><strong>Pairs:</strong> ${r.pairs}</p>
-            <p><strong>Date:</strong> ${r.date}</p>
-            <p><strong>Notes:</strong> ${r.notes}</p>
-            <p><strong>Status:</strong> ${r.status}</p>
-            <button onclick="acceptShoe(${i})">Accept</button>
-        `;
-        box.appendChild(div);
-    });
-}
-function acceptShoe(i) {
-    if (!cleanerLoggedIn) return alert("Cleaner login required.");
-    const reqs = JSON.parse(localStorage.getItem('shoeRequests') || '[]');
-    reqs[i].status = 'Accepted';
-    localStorage.setItem('shoeRequests', JSON.stringify(reqs));
-    addNotification("Shoe request accepted.");
-    addHistory(reqs[i]);
-    loadShoeRequests();
-    loadTracking();
-}
-
-/* CABIN CLEANING */
-function saveCabin() {
-    const data = {
-        bathroom: bathroom.checked,
-        floor: floor.checked,
-        surface: surface.checked,
-        drain: drain.checked,
-        glass: glass.checked,
-        furniture: furniture.checked,
-        date: cabinDate.value,
-        notes: cabinNotes.value
-    };
-    localStorage.setItem('cabinForm', JSON.stringify(data));
-    alert('Saved!');
-}
-function submitCabin() {
-    const services = [];
-    ['bathroom','floor','surface','drain','glass','furniture'].forEach(id => {
-        if (document.getElementById(id).checked) services.push(id);
-    });
-    const reqs = JSON.parse(localStorage.getItem('cabinRequests') || '[]');
-    const newReq = {
-        services,
-        date: cabinDate.value,
-        notes: cabinNotes.value,
-        status: 'Pending',
-        type: 'cabin'
-    };
-    reqs.push(newReq);
-    localStorage.setItem('cabinRequests', JSON.stringify(reqs));
-    alert('Submitted!');
-    addNotification("New cabin cleaning request submitted.");
-    loadCabinRequests();
-    loadTracking();
-}
-function saveCabinAvail() {
-    localStorage.setItem('cabinAvail', cabinAvail.value);
-    cabinAvailDisplay.textContent = cabinAvail.value;
-    loadDashboard();
-}
-function loadCabinRequests() {
-    const box = document.getElementById('cabinRequests');
-    box.innerHTML = '';
-    let reqs = JSON.parse(localStorage.getItem('cabinRequests') || '[]');
-    reqs.sort((a,b) => (a.date || '').localeCompare(b.date || ''));
-    reqs.forEach((r, i) => {
-        const div = document.createElement('div');
-        div.className = 'request-item';
-        div.innerHTML = `
-            <p><strong>Services:</strong> ${r.services.join(', ')}</p>
-            <p><strong>Date:</strong> ${r.date}</p>
-            <p><strong>Notes:</strong> ${r.notes}</p>
-            <p><strong>Status:</strong> ${r.status}</p>
-            <button onclick="acceptCabin(${i})">Accept</button>
-        `;
-        box.appendChild(div);
-    });
-}
-function acceptCabin(i) {
-    if (!cleanerLoggedIn) return alert("Cleaner login required.");
-    const reqs = JSON.parse(localStorage.getItem('cabinRequests') || '[]');
-    reqs[i].status = 'Accepted';
-    localStorage.setItem('cabinRequests', JSON.stringify(reqs));
-    addNotification("Cabin request accepted.");
-    addHistory(reqs[i]);
-    loadCabinRequests();
-    loadTracking();
-}
-
-/* DASHBOARD: notifications, history, calendar */
-function addNotification(text) {
-    const notes = JSON.parse(localStorage.getItem('notifications') || '[]');
-    notes.push({ text, time: new Date().toLocaleString() });
-    localStorage.setItem('notifications', JSON.stringify(notes));
-    loadDashboard();
-}
-function addHistory(req) {
-    const history = JSON.parse(localStorage.getItem('history') || '[]');
-    history.push({ ...req, acceptedAt: new Date().toLocaleString() });
-    localStorage.setItem('history', JSON.stringify(history));
-    loadDashboard();
-}
-function loadDashboard() {
-    if (!cleanerLoggedIn) return;
-    document.getElementById('dashShoeAvail').textContent = localStorage.getItem('shoeAvail') || 'Not set';
-    document.getElementById('dashCabinAvail').textContent = localStorage.getItem('cabinAvail') || 'Not set';
-
-    const notesBox = document.getElementById('notifications');
-    notesBox.innerHTML = '';
-    const notes = JSON.parse(localStorage.getItem('notifications') || '[]');
-    notes.slice().reverse().forEach(n => {
-        const div = document.createElement('div');
-        div.innerHTML = `<strong>${n.time}:</strong> ${n.text}`;
-        notesBox.appendChild(div);
-    });
-
-    const historyBox = document.getElementById('historyBox');
-    historyBox.innerHTML = '';
-    const history = JSON.parse(localStorage.getItem('history') || '[]');
-    history.slice().reverse().forEach(h => {
-        const div = document.createElement('div');
-        div.innerHTML = `
-            <p><strong>Type:</strong> ${h.type}</p>
-            <p><strong>Date:</strong> ${h.date}</p>
-            <p><strong>Notes:</strong> ${h.notes}</p>
-            <p><strong>Accepted at:</strong> ${h.acceptedAt}</p>
-        `;
-        historyBox.appendChild(div);
-    });
-}
-
-/* TRACKING PAGE */
-function loadTracking() {
-    if (!cleanerLoggedIn) return;
-    const trackShoe = document.getElementById('trackShoe');
-    const trackCabin = document.getElementById('trackCabin');
-    trackShoe.innerHTML = '';
-    trackCabin.innerHTML = '';
-
-    const shoeReqs = JSON.parse(localStorage.getItem('shoeRequests') || '[]');
-    shoeReqs.forEach(r => {
-        const div = document.createElement('div');
-        div.innerHTML = `
-            <p><strong>Pairs:</strong> ${r.pairs}</p>
-            <p><strong>Date:</strong> ${r.date}</p>
-            <p><strong>Status:</strong> ${r.status}</p>
-        `;
-        trackShoe.appendChild(div);
-    });
-
-    const cabinReqs = JSON.parse(localStorage.getItem('cabinRequests') || '[]');
-    cabinReqs.forEach(r => {
-        const div = document.createElement('div');
-        div.innerHTML = `
-            <p><strong>Services:</strong> ${r.services.join(', ')}</p>
-            <p><strong>Date:</strong> ${r.date}</p>
-            <p><strong>Status:</strong> ${r.status}</p>
-        `;
-        trackCabin.appendChild(div);
-    });
-}
-
-/* REVIEWS PAGE */
-function loadReviews() {
-    const box = document.getElementById('reviewsList');
-    box.innerHTML = '';
-    const comments = JSON.parse(localStorage.getItem('comments') || '[]');
-    if (!comments.length) {
-        box.innerHTML = '<p>No reviews yet. Be the first!</p>';
-        return;
-    }
-    comments.slice().reverse().forEach(c => {
-        const div = document.createElement('div');
-        div.style.marginBottom = '8px';
-        div.innerHTML = `⭐ ${c}`;
-        box.appendChild(div);
-    });
-}
-
-/* INITIAL LOAD */
-window.onload = function() {
-    shoeAvailDisplay.textContent = localStorage.getItem('shoeAvail') || '';
-    cabinAvailDisplay.textContent = localStorage.getItem('cabinAvail') || '';
-    loadShoeRequests();
-    loadCabinRequests();
-    loadReviews();
+"use strict";
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d){ try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)); }
 };
-</script>
+let cleanerLoggedIn = false;
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+}
+function esc(s){ const d = document.createElement("div"); d.textContent = String(s ?? ""); return d.innerHTML; }
+function fmtDate(iso){
+  if (!iso) return "—";
+  const d = new Date(iso); return isNaN(d) ? esc(iso) : d.toLocaleString();
+}
+function setErr(id, msg){ $(id).textContent = msg || ""; return !msg; }
+function requireLogin(){ if (!cleanerLoggedIn){ toast("Cleaner login required."); return false; } return true; }
 
+/* ---------- navigation ---------- */
+function showSection(name){
+  document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+  $(name).classList.add("active");
+  document.querySelectorAll(".side-panel a").forEach(a => a.classList.remove("active"));
+  if (name === "dashboard") loadDashboard();
+  if (name === "tracking") loadTracking();
+  if (name === "reviews") loadReviews();
+  if (name === "shoe") loadAdmin("shoe");
+  if (name === "cabin") loadAdmin("cabin");
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- generic request engine (shoe + cabin share one code path) ---------- */
+const TYPES = {
+  shoe:  { label: "Shoe",  box: "shoeRequests",  fields: r => `Pairs: ${esc(r.pairs)}` },
+  cabin: { label: "Cabin", box: "cabinRequests", fields: r => `Services: ${esc((r.services||[]).join(", ") || "—")}` }
+};
+function addRequest(type, data){
+  const reqs = store.get(type + "Requests", []);
+  reqs.push({ id: crypto.randomUUID(), ...data, status: "Pending", type, created: new Date().toISOString() });
+  store.set(type + "Requests", reqs);
+  addNotification(`New ${TYPES[type].label.toLowerCase()} cleaning request submitted.`);
+  renderRequests(type); loadTracking();
+}
+function acceptRequest(type, id){
+  if (!requireLogin()) return;
+  const reqs = store.get(type + "Requests", []);
+  const req = reqs.find(r => r.id === id);
+  if (!req || req.status !== "Pending") return;
+  req.status = "Accepted";
+  req.acceptedAt = new Date().toLocaleString();
+  store.set(type + "Requests", reqs);
+  addNotification(`${TYPES[type].label} request accepted.`);
+  renderRequests(type); loadTracking(); loadDashboard();
+}
+function renderRequests(type){
+  const box = $(TYPES[type].box); box.innerHTML = "";
+  const reqs = store.get(type + "Requests", []).sort((a,b) => (a.date || "").localeCompare(b.date || ""));
+  if (!reqs.length){ box.innerHTML = '<p class="empty">No requests yet.</p>'; return; }
+  reqs.forEach(r => {
+    const div = document.createElement("div");
+    div.className = "request-item";
+    const btn = document.createElement("button");
+    btn.textContent = "Accept";
+    btn.disabled = r.status !== "Pending";
+    btn.onclick = () => acceptRequest(type, r.id);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = `<p>${TYPES[type].fields(r)}</p><p>Date: ${fmtDate(r.date)}</p>
+      <p>Notes: ${esc(r.notes) || "—"}</p><p>Status: <span class="status ${r.status}">${r.status}</span></p>`;
+    div.append(meta, btn);
+    box.appendChild(div);
+  });
+}
+function saveAvail(type){
+  const val = $(type + "Avail").value.trim();
+  if (!val){ toast("Enter availability first."); return; }
+  localStorage.setItem(type + "Avail", val);
+  $(type + "AvailDisplay").textContent = val;
+  toast("Availability saved."); loadDashboard();
+}
+function loadAdmin(type){
+  const admin = $(type + "Admin");
+  const open = admin.classList.contains("open");
+  if (cleanerLoggedIn && !open){ admin.classList.add("open"); }
+  if (!cleanerLoggedIn) admin.classList.remove("open");
+  $(type + "AvailDisplay").textContent = localStorage.getItem(type + "Avail") || "";
+  renderRequests(type);
+}
+
+/* ---------- shoe form ---------- */
+function saveShoe(){
+  store.set("shoeForm", { pairs: $("shoePairs").value, date: $("shoeDate").value, notes: $("shoeNotes").value });
+  toast("Draft saved — come back anytime.");
+}
+function submitShoe(e){
+  e.preventDefault();
+  const pairs = parseInt($("shoePairs").value, 10);
+  const date = $("shoeDate").value;
+  let ok = setErr("shoeErr");
+  if (!(pairs >= 1 && pairs <= 50)) ok = setErr("shoeErr", "Please enter a valid number of pairs (1–50).");
+  if (!date || new Date(date) < new Date()) ok = setErr("shoeErr", "Please pick a future date and time.");
+  if (!ok) return false;
+  addRequest("shoe", { pairs, date, notes: $("shoeNotes").value.trim() });
+  $("shoeForm").reset(); setErr("shoeErr");
+  toast("Submitted! The cleaner has been notified.");
+  return false;
+}
+
+/* ---------- cabin form ---------- */
+const CABIN_IDS = ["bathroom","floor","surface","drain","glass","furniture"];
+function saveCabin(){
+  store.set("cabinForm", { ids: CABIN_IDS.filter(id => $(id).checked), date: $("cabinDate").value, notes: $("cabinNotes").value });
+  toast("Draft saved — come back anytime.");
+}
+function submitCabin(e){
+  e.preventDefault();
+  const services = CABIN_IDS.filter(id => $(id).checked).map(id => $(id).value);
+  let ok = setErr("cabinErr");
+  if (!services.length) ok = setErr("cabinErr", "Select at least one service.");
+  if (!$("cabinDate").value || new Date($("cabinDate").value) < new Date()) ok = setErr("cabinErr", "Please pick a future date and time.");
+  if (!ok) return false;
+  addRequest("cabin", { services, date: $("cabinDate").value, notes: $("cabinNotes").value.trim() });
+  $("cabinForm").reset(); setErr("cabinErr");
+  toast("Submitted! The cleaner has been notified.");
+  return false;
+}
+
+/* ---------- dashboard ---------- */
+function addNotification(text){
+  const notes = store.get("notifications", []);
+  notes.push({ text, time: new Date().toLocaleString() });
+  store.set("notifications", notes);
+  loadDashboard();
+}
+function loadDashboard(){
+  $("dashShoeAvail").textContent = localStorage.getItem("shoeAvail") || "Not set";
+  $("dashCabinAvail").textContent = localStorage.getItem("cabinAvail") || "Not set";
+  const fill = (boxId, items, render) => {
+    const box = $(boxId); box.innerHTML = "";
+    if (!items.length){ box.innerHTML = '<p class="empty">Nothing here yet.</p>'; return; }
+    items.forEach(it => { const d = document.createElement("div"); d.style.marginBottom = "8px"; d.innerHTML = render(it); box.appendChild(d); });
+  };
+  fill("notifications", store.get("notifications", []).slice().reverse(),
+    n => `<strong>${esc(n.time)}:</strong> ${esc(n.text)}`);
+  const history = store.get("history", []);
+  if (!history.length){
+    store.get("shoeRequests", []).concat(store.get("cabinRequests", []))
+      .filter(r => r.status === "Accepted").forEach(r => history.push({ ...r }));
+    store.set("history", history);
+  }
+  fill("historyBox", history.slice().reverse(),
+    h => `<p><strong>Type:</strong> ${esc(h.type)}</p><p><strong>Date:</strong> ${fmtDate(h.date)}</p><p><strong>Accepted at:</strong> ${esc(h.acceptedAt || "—")}</p>`);
+}
+
+/* ---------- tracking ---------- */
+function loadTracking(){
+  const fill = (boxId, type) => {
+    const box = $(boxId); box.innerHTML = "";
+    const reqs = store.get(type + "Requests", []);
+    if (!reqs.length){ box.innerHTML = '<p class="empty">No requests yet.</p>'; return; }
+    reqs.forEach(r => {
+      const d = document.createElement("div");
+      d.style.marginBottom = "8px";
+      d.innerHTML = `<p>${TYPES[type].fields(r)}</p><p>Date: ${fmtDate(r.date)}</p>
+        <p>Status: <span class="status ${r.status}">${r.status}</span></p>`;
+      box.appendChild(d);
+    });
+  };
+  fill("trackShoe", "shoe");
+  fill("trackCabin", "cabin");
+}
+
+/* ---------- reviews ---------- */
+function submitReview(e){
+  e.preventDefault();
+  const text = $("reviewText").value.trim();
+  if (!text){ setErr("reviewErr", "Please write something first."); return false; }
+  const comments = store.get("comments", []);
+  comments.push(text);
+  store.set("comments", comments);
+  $("reviewForm").reset(); setErr("reviewErr");
+  loadReviews(); toast("Thanks for your review!");
+  return false;
+}
+function loadReviews(){
+  const box = $("reviewsList"); box.innerHTML = "";
+  const comments = store.get("comments", []);
+  if (!comments.length){ box.innerHTML = '<p class="empty">No reviews yet. Be the first!</p>'; return; }
+  comments.slice().reverse().forEach(c => {
+    const d = document.createElement("div");
+    d.style.marginBottom = "8px";
+    d.innerHTML = `⭐ ${esc(c)}`;
+    box.appendChild(d);
+  });
+}
+
+/* ---------- cleaner login (demo gate) ---------- */
+const CLEANER_PASS = "clean2026"; // demo only — replace with real auth before production use
+function cleanerLogin(){
+  const pass = prompt("Cleaner password:");
+  if (pass === null) return;
+  if (pass === CLEANER_PASS){
+    cleanerLoggedIn = true;
+    loadAdmin("shoe"); loadAdmin("cabin"); loadDashboard(); loadTracking();
+    toast("Cleaner logged in."); showSection("dashboard");
+  } else if (pass !== null) toast("Wrong password.");
+}
+function cleanerLogout(){
+  if (!cleanerLoggedIn) return toast("Already logged out.");
+  cleanerLoggedIn = false;
+  loadAdmin("shoe"); loadAdmin("cabin"); loadDashboard(); loadTracking();
+  toast("Logged out."); showSection("home");
+}
+
+/* ---------- contact modal ---------- */
+function openContact(){ $("contactModal").classList.add("open"); $("cName").focus(); }
+function closeContact(){ $("contactModal").classList.remove("open"); setErr("contactErr"); }
+function sendContact(){
+  const ok = $("cName").value.trim() && $("cPhone").value.trim() && $("cMsg").value.trim();
+  if (!ok){ setErr("contactErr", "Please fill in all fields."); return; }
+  addNotification(`Contact message from ${$("cName").value.trim()}.`);
+  ["cName","cPhone","cMsg"].forEach(id => $(id).value = "");
+  closeContact(); toast("Message sent — we'll get back to you!");
+}
+$("contactModal").addEventListener("click", e => { if (e.target === e.currentTarget) closeContact(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeContact(); });
+
+/* ---------- restore drafts + initial render ---------- */
+(function init(){
+  const sf = store.get("shoeForm", null);
+  if (sf){ $("shoePairs").value = sf.pairs || ""; $("shoeDate").value = sf.date || ""; $("shoeNotes").value = sf.notes || ""; }
+  const cf = store.get("cabinForm", null);
+  if (cf){ (cf.ids || []).forEach(id => { if ($(id)) $(id).checked = true; }); $("cabinDate").value = cf.date || ""; $("cabinNotes").value = cf.notes || ""; }
+  ["shoe","cabin"].forEach(t => { $(t + "AvailDisplay").textContent = localStorage.getItem(t + "Avail") || ""; renderRequests(t); });
+  loadReviews();
+})();
+</script>
 </body>
 </html>
